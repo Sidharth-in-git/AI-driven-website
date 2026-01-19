@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Learning Path Generator</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #eef2f7, #f9fafb);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            margin: 0;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 680px;
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 32px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            margin-top: 0;
+            font-size: 26px;
+            font-weight: 700;
+            text-align: center;
+            color: #111827;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #6b7280;
+            margin-bottom: 28px;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+            display: block;
+            margin-top: 18px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 14px;
+            margin-top: 6px;
+            border-radius: 8px;
+            border: 1px solid #d1d5db;
+            font-size: 15px;
+            outline: none;
+            transition: border 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus, select:focus {
+            border-color: #111827;
+            box-shadow: 0 0 0 2px rgba(17,24,39,0.15);
+        }
+
+        button {
+            margin-top: 28px;
+            width: 100%;
+            padding: 14px;
+            border-radius: 10px;
+            border: none;
+            background: #111827;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.1s, background 0.2s;
+        }
+
+        button:hover {
+            background: #000000;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            transform: translateY(-1px);
+        }
+
+        #result {
+            margin-top: 36px;
+        }
+
+        #result h3 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 18px;
+            color: #111827;
+        }
+
+        .phase {
+            background: #f9fafb;
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 16px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .phase-title {
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 6px;
+        }
+
+        .phase-meta {
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 10px;
+        }
+
+        ul {
+            padding-left: 18px;
+            margin: 0;
+        }
+
+        li {
+            font-size: 14px;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+
+        .loading {
+            text-align: center;
+            font-weight: 500;
+            color: #6b7280;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>AI Learning Path Generator</h2>
+    <p class="subtitle">One clear, personalized roadmap to learn anything</p>
+
+    <label>What do you want to learn?</label>
+    <input id="subject" placeholder="e.g. Python, Machine Learning, Web Development">
+
+    <label>Your current level</label>
+    <select id="level">
+        <option>Beginner</option>
+        <option>Intermediate</option>
+        <option>Advanced</option>
+    </select>
+
+    <label>Daily time commitment</label>
+    <select id="time">
+        <option>30 min/day</option>
+        <option>1 hr/day</option>
+        <option>2+ hrs/day</option>
+    </select>
+
+    <button onclick="generate()">Generate Roadmap</button>
+
+    <div id="result"></div>
+</div>
+
+<script>
+async function generate() {
+    const resultDiv = document.getElementById("result");
+    resultDiv.innerHTML = `<div class="loading">Generating your learning path...</div>`;
+
+    try {
+        const res = await fetch("http://127.0.0.1:8000/generate-roadmap", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                subject: document.getElementById("subject").value,
+                level: document.getElementById("level").value,
+                time_per_day: document.getElementById("time").value
+            })
+        });
+
+        const data = await res.json();
+
+        let html = `<h3>${data.title}</h3>`;
+
+        data.phases.forEach(p => {
+            html += `
+                <div class="phase">
+                    <div class="phase-title">${p.phase_name}</div>
+                    <div class="phase-meta">Estimated time: ${p.estimated_days} days</div>
+                    <ul>
+                        ${p.topics.map(t => `<li>${t}</li>`).join("")}
+                    </ul>
+                </div>
+            `;
+        });
+
+        resultDiv.innerHTML = html;
+    } catch (err) {
+        resultDiv.innerHTML = `<div class="loading">Failed to generate roadmap. Please try again.</div>`;
+    }
+}
+</script>
+
+</body>
+</html>
